@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cardly – Festival Card Maker</title>
+<meta name="claude:search" content="A festival greeting card maker. Pick Christmas, New Year, Diwali, Eid, Holi or Birthday, write a wish, choose how the envelope opens, add festival art or your own described picture, and style the text. The envelope shows To and From like a real letter. Shows a live price and a demo checkout. Similar to an e-card builder.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#241b33;--panel:#ffffff;--mute:#6d6280;--line:#e3dcee;--brand:#b3202f;--g1:#1f7a4d;--g2:#0b3a26;--paper:#fffdf8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f1ebfa;--panel:#211a2e;--mute:#a99dbd;--line:#3a2f4d}}
+:root[data-theme="dark"]{--ink:#f1ebfa;--panel:#211a2e;--mute:#a99dbd;--line:#3a2f4d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:Hind,system-ui,sans-serif;line-height:1.5;color:var(--ink);background:linear-gradient(160deg,var(--g1),var(--g2)) fixed}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco span{position:absolute;opacity:.18;animation:drift 9s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-22px) rotate(12deg)}}
+header,main{position:relative;z-index:1;max-width:1150px;margin:auto}
+header{padding:34px 20px 8px;color:#fff;text-align:center}
+.brand{display:inline-block;background:#ffffff26;border:1px solid #ffffff44;border-radius:999px;padding:4px 16px;font-weight:600;backdrop-filter:blur(6px)}
+header h1{margin:12px auto 6px;font-size:clamp(28px,5.5vw,50px);font-weight:800;letter-spacing:-.02em;line-height:1.1;max-width:760px}
+header p{margin:0 auto;max-width:560px;opacity:.9}
+main{padding:22px 20px 70px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:1fr}.stage-wrap{order:-1}}
+.panel{background:var(--panel);border-radius:22px;padding:22px;box-shadow:0 14px 40px #0004}
+.panel h2{font-size:19px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}.panel h2:first-child{margin-top:0}
+.n{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 14px Hind,sans-serif}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:2px solid var(--line);border-radius:16px;padding:12px 4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s,box-shadow .15s}
+.tile b{font-size:30px;line-height:1.2}
+.tile[aria-pressed="true"]{border-color:transparent;background:linear-gradient(145deg,var(--g1),var(--g2));color:#fff;transform:translateY(-3px);box-shadow:0 10px 20px #0003}
+input[type=text],textarea{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit}
+input[type=text]:focus,textarea:focus{border-color:var(--brand);outline:none}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--panel);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.anims{display:grid;gap:8px;margin-top:14px}
+.an{display:flex;justify-content:space-between;align-items:center;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;gap:10px}
+.an small{display:block;color:var(--mute)}
+.an em{font-style:normal;font-weight:600;white-space:nowrap}
+.an[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 3px #b3202f22}
+.hlp{font-size:13px;color:var(--mute);margin-top:6px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.stage-wrap{position:sticky;top:12px}
+@media(max-width:860px){.stage-wrap{position:static}}
+.scene{position:absolute;left:0;right:0;margin:0 auto;bottom:90px;width:min(300px,80%);aspect-ratio:340/230;perspective:1100px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:8px}
+.scene:active{cursor:grabbing}
+.scene.idle{animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-.6deg)}}
+.floor{position:absolute;left:-8%;right:-8%;bottom:-16px;height:30px;background:radial-gradient(closest-side,#000a,transparent);filter:blur(5px)}
+.env-back,.env-front{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.env-back{filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
+.env-front{z-index:4;pointer-events:none;filter:drop-shadow(0 -3px 4px rgba(0,0,0,.32))}
+.card{position:absolute;left:14%;width:72%;bottom:5%;height:90%;transform-style:preserve-3d;z-index:2}
+.inside{position:absolute;inset:0;border-radius:4px;background:var(--paper);color:#2b2233;padding:6% 7%;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px;box-shadow:0 6px 22px #0006,0 0 0 1px #0001;overflow:hidden}
+.inside h3{margin:0;font-size:clamp(18px,6vw,23px);font-family:Fraunces,Georgia,serif;color:var(--acc)}
+.inside p{margin:0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.inside small{color:#6b5f78}
+.hand .inside p,.hand .inside small{font-family:"Segoe Script","Bradley Hand",cursive}
+.flip{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transform:translateZ(1px);z-index:3}
+.cover,.cb{position:absolute;inset:0;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 22px #0006;overflow:hidden}
+.cover{background:linear-gradient(145deg,var(--g1),var(--g2));border:6px solid var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff3 0,transparent 40%,#0002 100%)}
+.cover b{font-size:60px;line-height:1}.cover span{font-family:Fraunces,Georgia,serif;font-size:21px;text-align:center;padding:0 10px}
+.cb{background:var(--paper);transform:rotateY(180deg)}
+.flap{position:absolute;left:0;top:0;width:100%;height:54.35%;transform-origin:50% 0;transform-style:preserve-3d;z-index:5}
+.ff,.fb{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
+.fb{transform:rotateX(180deg)}
+.seal{display:none}.has-seal .seal{display:block}
+.flap,.card,.flip{transition:transform .85s cubic-bezier(.25,.8,.25,1)}
+.ff{transition:filter .4s}
+.drag .flap,.drag .card,.drag .flip{transition:none}
+.inside{padding:6% 7%;gap:4px;justify-content:flex-start;color:var(--tc);text-align:var(--ta)}
+.inside>*{position:relative;z-index:2}
+.inside>.dots{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pic{flex:none;height:40%;margin:-6% -7% 2% -7%;overflow:hidden;background:#0001}
+.pic svg,.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.big{display:flex;align-items:center;justify-content:center;height:100%;font-size:44px}
+.inside h3{text-align:center;font-size:clamp(16px,5vw,21px);margin:2px 0}
+.inside p{font-family:var(--tf);font-size:var(--ts);color:var(--tc);text-align:var(--ta);line-height:1.3;margin:0}
+.inside small{font-family:var(--tf);color:var(--tc);opacity:.75;text-align:var(--ta)}
+.dots span{position:absolute;bottom:-16px;font-size:13px;animation:rise 6s linear infinite;opacity:0}
+@keyframes rise{15%{opacity:.75}to{transform:translateY(-200px) rotate(40deg);opacity:0}}
+.tw{animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+.cpic{position:absolute;inset:0}.cpic svg,.cpic img{width:100%;height:100%;object-fit:cover;display:block}
+.cpic .big{font-size:72px}
+.cover::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#000a 0,#0000 55%)}
+.cover span{position:absolute;left:0;right:0;bottom:7%;z-index:2;text-shadow:0 2px 8px #000a;font-size:21px}
+.inside{padding:0}
+.pic{position:absolute;left:0;top:0;bottom:0;width:36%;height:auto;margin:0;border-radius:4px 0 0 4px}
+.txt{position:absolute;left:0;right:0;top:0;bottom:0;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden}
+.cb .pic{position:absolute;inset:0;width:auto;height:auto;margin:0;border-radius:4px}
+.inside h3{font-size:17px;line-height:1.2;text-align:var(--ta)}
+.pgbg{position:fixed;inset:-30px;z-index:0;background-size:cover;background-position:center;filter:blur(20px) saturate(1.2);opacity:.5;pointer-events:none}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+@media(prefers-reduced-motion:reduce){.dots span,.tw{animation:none}}
+.stage{border-radius:24px;background:radial-gradient(circle at 50% 30%,#ffffff40,#00000055);border:1px solid #ffffff44;overflow:hidden;position:relative;height:560px;touch-action:none;box-shadow:0 14px 40px #0004}
+.fall{position:absolute;top:-30px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(600px) rotate(360deg);opacity:.2}}
+.hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 4px #0008;pointer-events:none;z-index:10}
+.hint i{display:inline-block;animation:nudge 1.4s ease-in-out infinite;font-style:normal}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+.bar{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;background:var(--panel);color:var(--ink);box-shadow:0 4px 12px #0003}
+.btn.p{background:var(--brand);color:#fff}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.price{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.price .t{font-size:42px;font-weight:800;line-height:1}
+.bk{font-size:13.5px;color:var(--mute);margin-top:8px;width:100%}.bk div{display:flex;justify-content:space-between}
+#msg{margin-top:8px;font-size:14px;color:var(--brand);min-height:20px;width:100%}
+.paid{background:#1f9d6822;border:1px solid #1f9d68;padding:8px 12px;border-radius:12px;font-size:14px;width:100%;display:none}
+.send{margin-top:14px;display:none}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rrow .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow a{display:inline-block;margin-left:6px;padding:5px 11px;border-radius:999px;background:var(--brand);color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.rrow a.done{background:#1f9d68}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--panel);border-radius:20px;padding:22px;width:min(400px,100%)}
+.box h2{margin:0 0 4px}
+.chips{display:flex;gap:8px;margin:10px 0}
+.chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 16px;font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
+.note{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.flap,.card,.flip{transition-duration:.01s}.deco span,.scene.idle,.hint i{animation:none}}
+.flip>.inside,.flip>.cover{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ltxt{display:flex;align-items:center;justify-content:center;padding:14px 16px;background:var(--paper)}
+.ltxt p{margin:0;font-family:var(--tf);font-size:var(--ts);color:var(--tc);text-align:var(--ta);white-space:pre-wrap;line-height:1.3;overflow:hidden}
+.pgnav{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;align-items:center;gap:14px;z-index:11;color:#fff}
+.pgnav button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffffe6;color:#241b33;font-size:24px;cursor:pointer;line-height:1}
+.pgnav button:disabled{opacity:.4;cursor:default}
+.pgnav span{text-shadow:0 1px 4px #0008;font-weight:600}
+.pgc{border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.pgh{display:flex;justify-content:space-between;align-items:center}
+.btn.rm{padding:5px 12px;font-size:13px;box-shadow:none;border:1.5px solid var(--line)}
+.filebtn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComposite in="SourceGraphic" in2="g" operator="arithmetic" k1="0" k2="1" k3=".16" k4="-.08" result="t"/><feComposite in="t" in2="SourceAlpha" operator="in"/></filter>
+<pattern id="liner" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="8" cy="8" r="1.7" fill="#fff" opacity=".3"/><rect width="16" height="1" fill="#fff" opacity=".07"/></pattern>
+<linearGradient id="topsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="wax" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2505d"/><stop offset=".6" stop-color="#b3202f"/><stop offset="1" stop-color="#6e0f1a"/></radialGradient>
+</defs></svg>
+
+<div class="pgbg" id="pgbg" aria-hidden="true"></div>
+<div class="deco" id="deco" aria-hidden="true"></div>
+<header>
+<div class="brand">💌 Cardly</div>
+<h1>Send a festival card that opens like a real envelope</h1>
+<p>Pick a festival, write your wish, add a picture, and choose how your card opens.</p>
+</header>
+<main>
+<section class="panel" aria-label="Card designer">
+<h2><span class="n">1</span> Pick a festival</h2>
+<div class="tiles" id="fest"></div>
+<h2><span class="n">2</span> Write your wish</h2>
+<label class="f" for="head">Card heading (optional)</label>
+<input type="text" id="head" placeholder="Merry Christmas" maxlength="40">
+<div class="row"><div><label class="f" for="to">To (optional)</label><input type="text" id="to" placeholder="Dear friends" maxlength="22"></div>
+<div><label class="f" for="from">From (optional)</label><input type="text" id="from" value="Priya" maxlength="22"></div></div>
+<label class="f" for="text">Message</label>
+<textarea id="text" maxlength="130"></textarea>
+<label class="f">Text style</label>
+<div class="chips2" id="gfont"></div>
+<div class="chips2" id="gsize"></div>
+<div class="chips2" id="galign"></div>
+<div class="sws" id="tcol" role="group" aria-label="Text colour"></div>
+<h2><span class="n">3</span> Add a picture</h2>
+<div class="chips2" id="gpic"></div>
+<div id="aibox" style="display:none">
+<label class="f" for="aip">Describe your picture</label>
+<textarea id="aip" maxlength="200" placeholder="A happy elephant lighting diyas under a starry sky"></textarea>
+<div class="bar" style="justify-content:flex-start;margin:10px 0 4px"><button class="btn p" id="aigo">✨ Create picture</button></div>
+<div class="hlp" id="aist" role="status">Pictures are drawn as colourful vector art, not photos. It takes about 15 seconds.</div>
+
+</div>
+<div id="phbox" style="display:none"><label class="filebtn" for="phf">📷 Choose from gallery</label><input type="file" id="phf" accept="image/*" hidden><div class="hlp" id="phst"></div></div>
+<h2><span class="n">4</span> More pages (optional)</h2>
+<div class="hlp" style="margin:0 0 6px">Your card has 1 page. Add more pages with a gallery photo, a picture you describe, or extra text. Each extra page is +₹15.</div>
+<div id="pages"></div>
+<button class="btn" id="addpg">＋ Add a page</button>
+<h2><span class="n">5</span> Envelope and opening style</h2>
+<div class="sws" id="envs" role="group" aria-label="Envelope colour"></div>
+<div class="anims" id="anims"></div>
+</section>
+
+<section class="stage-wrap" aria-label="Live preview">
+<div class="stage" id="stage">
+<div class="scene idle" id="scene">
+<div class="floor"></div>
+<svg class="env-back" viewBox="0 0 340 230" aria-hidden="true">
+<rect width="340" height="230" rx="6" style="fill:var(--env)"/>
+<rect width="340" height="230" rx="6" fill="#000" opacity=".32"/>
+<rect width="340" height="230" rx="6" fill="url(#liner)"/>
+<rect width="340" height="60" fill="url(#topsh)"/>
+</svg>
+<div class="card" id="cardEl"></div>
+<svg class="env-front" viewBox="0 0 340 230" aria-hidden="true">
+<g filter="url(#grain)">
+<polygon points="0,0 172,124 0,230" style="fill:var(--env)"/><polygon points="0,0 172,124 0,230" fill="#000" opacity=".1"/>
+<polygon points="340,0 168,124 340,230" style="fill:var(--env)"/><polygon points="340,0 168,124 340,230" fill="#000" opacity=".2"/>
+<polygon points="0,230 170,120 340,230" style="fill:var(--env)"/><polygon points="0,230 170,120 340,230" fill="#fff" opacity=".07"/>
+</g>
+<polyline points="0,230 170,120 340,230" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/>
+<polyline points="0,229 170,119 340,229" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+<polyline points="0,0 172,124 0,230" fill="none" stroke="#000" stroke-opacity=".15"/>
+<polyline points="340,0 168,124 340,230" fill="none" stroke="#000" stroke-opacity=".2"/>
+<g><rect x="96" y="177" width="148" height="42" rx="3" fill="#fffdf8"/><rect x="96" y="177" width="148" height="42" rx="3" fill="none" stroke="#000" stroke-opacity=".12"/>
+<text id="eTo" x="104" y="195" font-size="17" fill="#2b2233" style="font-family:Caveat,'Segoe Script',cursive;font-weight:600"></text>
+<text id="eFr" x="104" y="211" font-size="12.5" fill="#6b5f78" style="font-family:Caveat,'Segoe Script',cursive;font-weight:600"></text></g>
+<g><rect x="288" y="142" width="38" height="46" fill="#fffdf8" stroke="#000" stroke-opacity=".25" stroke-dasharray="2 2"/><text id="eSt" x="307" y="174" text-anchor="middle" font-size="24"></text></g>
+<circle cx="276" cy="190" r="14" fill="none" stroke="#000" stroke-opacity=".3"/><circle cx="276" cy="190" r="9" fill="none" stroke="#000" stroke-opacity=".2"/>
+</svg>
+<div class="flap" id="flap">
+<svg class="ff" id="ff" viewBox="0 0 340 125" preserveAspectRatio="none">
+<g filter="url(#grain)"><polygon points="0,0 340,0 170,125" style="fill:var(--env)"/></g>
+<polygon points="0,0 340,0 170,125" fill="url(#fg)"/>
+<polyline points="0,0 170,124 340,0" fill="none" stroke="#000" stroke-opacity=".22"/>
+<g class="seal"><circle cx="170" cy="108" r="19" fill="url(#wax)"/><circle cx="170" cy="108" r="13" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/><text x="170" y="113" text-anchor="middle" font-size="15" fill="#ffd9a8">✦</text></g>
+</svg>
+<svg class="fb" id="fb" viewBox="0 0 340 125" preserveAspectRatio="none">
+<polygon points="0,125 340,125 170,0" style="fill:var(--env)"/>
+<polygon points="0,125 340,125 170,0" fill="#000" opacity=".32"/>
+<polygon points="0,125 340,125 170,0" fill="url(#liner)"/>
+</svg>
+</div>
+</div>
+<div class="hint" id="hint"></div>
+<div class="pgnav" id="pgnav"><button id="pgp" aria-label="Previous page">‹</button><span id="pgl"></span><button id="pgn" aria-label="Next page">›</button></div>
+</div>
+<div class="bar">
+<button class="btn" id="reset">↺ Close envelope</button>
+<button class="btn" id="dl" disabled>🔒 Download</button>
+<button class="btn" id="share" disabled>🔒 Share</button>
+</div>
+<div class="panel">
+<div class="price">
+<div><div class="note">Total price</div><div class="t serif" id="total"></div></div>
+<button class="btn p" id="buy">Pay and unlock</button>
+</div>
+<div class="bk" id="bk"></div>
+<div class="paid" id="paid" style="margin-top:10px">Paid. Your card is unlocked. Download it or share it.</div>
+<div id="msg" role="status"></div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="box">
+<h2 id="mt">Checkout</h2>
+<p class="note" id="mamt"></p>
+<div class="chips" id="meth">
+<button class="chip" data-m="upi" aria-pressed="true">UPI</button>
+<button class="chip" data-m="card" aria-pressed="false">Card</button>
+</div>
+<div id="fUpi"><label class="f" for="upi">UPI ID</label><input type="text" id="upi" placeholder="name@bank" autocomplete="off"></div>
+<div id="fCard" style="display:none">
+<label class="f" for="cn">Card number</label><input type="text" id="cn" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="off">
+<div class="row"><div><label class="f" for="ce">Expiry</label><input type="text" id="ce" placeholder="MM/YY" maxlength="5"></div><div><label class="f" for="cv">CVV</label><input type="text" id="cv" inputmode="numeric" maxlength="3"></div></div>
+</div>
+<p class="note">Demo checkout: no real money is charged. Connect Razorpay or Stripe to take real payments.</p>
+<div id="perr" class="note" style="color:#d33;min-height:20px" role="alert"></div>
+<div class="bar" style="justify-content:flex-end"><button class="btn" id="pcancel">Cancel</button><button class="btn p" id="pgo">Pay</button></div>
+</div>
+</div>
+
+<script>
+/* ===== SET YOUR PRICES HERE (in ₹, per card) ===== */
+const PRICES={base:29,anim:{classic:0,auto:10,surprise:25},image:20,page:15};
+const FEST={
+ christmas:{n:"Christmas",e:"🎄",t:"Merry Christmas",g:["#1f7a4d","#0b3a26"],a:"#b3202f",p:["❄️","⭐","🎁"],m:"Wishing you warmth, cake and a very merry Christmas!"},
+ newyear:{n:"New Year",e:"🎆",t:"Happy New Year",g:["#4b3bd6","#150f45"],a:"#4b3bd6",p:["✨","🎉","🥂"],m:"New year, new hopes. May every day of it shine for you."},
+ diwali:{n:"Diwali",e:"🪔",t:"Happy Diwali",g:["#f08a1c","#7a1f0b"],a:"#c4570d",p:["✨","🪔","🌼"],m:"May the festival of lights fill your home with joy and sweets."},
+ eid:{n:"Eid",e:"🌙",t:"Eid Mubarak",g:["#18867c","#0a2f44"],a:"#18867c",p:["⭐","🌙","✨"],m:"Eid Mubarak! Wishing you peace, blessings and a lovely feast."},
+ holi:{n:"Holi",e:"🎨",t:"Happy Holi",g:["#e0368a","#5b2bb3"],a:"#c02a78",p:["🌸","💜","🟡"],m:"May your life be as colourful as Holi. Play safe, laugh loud!"},
+ birthday:{n:"Birthday",e:"🎂",t:"Happy Birthday",g:["#ee6b4d","#8a2a6b"],a:"#c9482c",p:["🎈","🎉","🍰"],m:"Many happy returns of the day! Hope it is your best one yet."}
+};
+const ANIMS={
+ classic:{n:"Classic touch",d:"The receiver opens it step by step: flap, card, cover."},
+ auto:{n:"Magic open",d:"One tap and the envelope opens by itself."},
+ surprise:{n:"Surprise burst",d:"Opens by itself with a shower of festive confetti."}
+};
+const ENVS=["#c8402f","#2a6fdb","#1f9d68","#e6a817","#8a4fd6","#2b2b3a"];
+const COLORS=["#2b2233","#b3202f","#1f4fbf","#1a7a4a","#a8740c"];
+const FONTS={serif:{f:"Fraunces,Georgia,serif",m:1,w:"600"},script:{f:"Caveat,'Segoe Script',cursive",m:1.3,w:"600"},clean:{f:"Hind,system-ui,sans-serif",m:1,w:"400"}};
+const SIZES={s:{px:12,cv:38},m:{px:13.5,cv:44},l:{px:15.5,cv:52}};
+const $=id=>document.getElementById(id);
+const st={f:"christmas",env:ENVS[0],anim:"classic",pic:"art",font:"serif",size:"m",color:COLORS[0],align:"center"};
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let stage=0,paidSig=null,downloads=null,aiUri=null,aiId=0,picKey="",photoUri=null,vid=0;
+
+/* built-in festival pictures */
+const burst=(cx,cy,r,c)=>{let s="";for(let i=0;i<10;i++){const a=i*Math.PI/5;s+=`<line class="tw" style="animation-delay:${i*.15}s" x1="${cx+Math.cos(a)*r*.35}" y1="${cy+Math.sin(a)*r*.35}" x2="${cx+Math.cos(a)*r}" y2="${cy+Math.sin(a)*r}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`}return s+`<circle cx="${cx}" cy="${cy}" r="3" fill="${c}"/>`};
+const dotsAt=(pts,c)=>pts.map(([x,y,r],i)=>`<circle class="tw" style="animation-delay:${i*.3}s" cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join("");
+const diya='<path d="M105 105 Q150 150 195 105 Z" fill="#c4570d"/><path d="M105 105 Q150 125 195 105Z" fill="#ffb02e"/><circle cx="150" cy="75" r="38" fill="#ffd84a" opacity=".2"/><path class="tw" d="M150 98 Q132 76 150 48 Q168 76 150 98Z" fill="#ffd84a"/><path d="M150 96 Q142 82 150 66 Q158 82 150 96Z" fill="#ff7a1a"/>';
+const ART={
+ christmas:()=>dotsAt([[30,20,2],[80,40,1.6],[250,25,2],[220,60,1.5],[270,90,2],[40,80,1.5],[120,15,1.6]],"#fff")+'<ellipse cx="80" cy="165" rx="130" ry="42" fill="#fff"/><ellipse cx="240" cy="170" rx="120" ry="42" fill="#e3eeff"/><rect x="143" y="108" width="14" height="22" fill="#6b3d1f"/><polygon points="150,30 118,70 182,70" fill="#2fa860"/><polygon points="150,48 108,95 192,95" fill="#27944f"/><polygon points="150,66 98,118 202,118" fill="#1f7f42"/><polygon class="tw" points="150,12 154,25 167,25 157,33 161,46 150,38 139,46 143,33 133,25 146,25" fill="#ffd84a"/><circle cx="135" cy="92" r="5" fill="#e03b4a"/><circle cx="166" cy="104" r="5" fill="#ffd84a"/><circle cx="146" cy="68" r="4" fill="#4aa3ff"/><rect x="205" y="112" width="28" height="24" fill="#e03b4a"/><rect x="217" y="112" width="4" height="24" fill="#ffd84a"/><rect x="64" y="118" width="24" height="20" fill="#4aa3ff"/><rect x="74" y="118" width="4" height="20" fill="#fff"/>',
+ newyear:()=>burst(70,55,36,"#ffd84a")+burst(235,48,32,"#ff6b9a")+burst(150,80,46,"#6be3ff")+dotsAt([[20,20,2],[120,18,2],[190,22,1.6],[280,100,2],[30,120,2],[250,130,1.6],[110,125,2]],"#fff")+'<rect x="20" y="95" width="6" height="3" fill="#ff6b9a" transform="rotate(30 20 95)"/><rect x="265" y="70" width="6" height="3" fill="#ffd84a" transform="rotate(-30 265 70)"/>',
+ diwali:()=>dotsAt([[30,25,2],[270,30,2],[60,60,1.5],[245,70,1.5],[150,20,1.8]],"#ffe9a8")+diya+'<g transform="translate(-100 40) scale(.5)">'+diya+'</g><g transform="translate(100 40) scale(.5)">'+diya+'</g>'+dotsAt([[40,140,3],[80,140,3],[120,142,3],[180,142,3],[220,140,3],[260,140,3]],"#ff9f43"),
+ eid:()=>dotsAt([[40,30,2],[85,55,1.6],[230,30,2],[260,70,1.6],[200,100,2],[60,110,1.5]],"#fff")+'<path d="M175 28 A46 46 0 1 0 175 122 A36 36 0 1 1 175 28Z" fill="#ffd84a"/><polygon class="tw" points="205,52 208,60 217,60 210,65 213,73 205,68 197,73 200,65 193,60 202,60" fill="#ffd84a"/><line x1="36" y1="0" x2="36" y2="32" stroke="#ffd84a"/><path d="M26 32 h20 l-3 30 h-14z" fill="#ff9f43"/><line x1="264" y1="0" x2="264" y2="24" stroke="#ffd84a"/><path d="M254 24 h20 l-3 30 h-14z" fill="#ff9f43"/><path d="M0 150 Q75 120 150 140 T300 130 V150Z" fill="#0a2f44" opacity=".6"/>',
+ holi:()=>[[70,70,36,"#ff3d8b"],[130,55,28,"#ffd84a"],[195,80,38,"#28c7ff"],[245,50,26,"#7bff6b"],[110,108,28,"#a855ff"],[215,120,24,"#ff8a2b"],[40,115,18,"#ffd84a"],[160,125,16,"#ff3d8b"]].map(([x,y,r,c],i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".85"/>`).join("")+dotsAt([[20,30,3],[280,110,3],[150,20,3],[270,20,2],[20,75,2]],"#fff"),
+ birthday:()=>dotsAt([[30,18,2],[140,12,2],[210,20,2],[285,60,2],[20,130,2]],"#fff")+'<ellipse cx="50" cy="55" rx="18" ry="22" fill="#ff5d8f"/><line x1="50" y1="77" x2="58" y2="140" stroke="#fff" opacity=".6"/><ellipse cx="82" cy="40" rx="16" ry="20" fill="#ffd84a"/><line x1="82" y1="60" x2="70" y2="140" stroke="#fff" opacity=".6"/><ellipse cx="250" cy="50" rx="18" ry="22" fill="#4aa3ff"/><line x1="250" y1="72" x2="240" y2="140" stroke="#fff" opacity=".6"/><rect x="105" y="88" width="90" height="42" rx="6" fill="#f7c6d9"/><rect x="105" y="88" width="90" height="13" rx="6" fill="#fff"/><rect x="118" y="64" width="6" height="24" fill="#4aa3ff"/><rect x="147" y="64" width="6" height="24" fill="#ffd84a"/><rect x="176" y="64" width="6" height="24" fill="#ff5d8f"/><path class="tw" d="M121 62 q-5-9 0-16 q5 7 0 16z" fill="#ffb02e"/><path class="tw" d="M150 62 q-5-9 0-16 q5 7 0 16z" fill="#ffb02e"/><path class="tw" d="M179 62 q-5-9 0-16 q5 7 0 16z" fill="#ffb02e"/>'
+};
+function artSVG(k,exp){const f=FEST[k];return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"${exp?' width="300" height="150"':''}><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.g[0]}"/><stop offset="1" stop-color="${f.g[1]}"/></linearGradient></defs><rect width="300" height="150" fill="url(#ag)"/>${ART[k]()}</svg>`}
+
+/* controls */
+Object.entries(FEST).forEach(([k,v])=>{const b=document.createElement("button");b.className="tile";b.innerHTML="<b>"+v.e+"</b><span>"+v.n+"</span>";b.dataset.k=k;b.onclick=()=>{if($("text").value.trim()===FEST[st.f].m)$("text").value=v.m;st.f=k;render();closeEnv()};$("fest").appendChild(b)});
+function swatches(id,list,key,label){list.forEach(c=>{const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label",label+" "+c);b.onclick=()=>{st[key]=c;render()};b.dataset.c=c;b.dataset.key=key;$(id).appendChild(b)})}
+swatches("envs",ENVS,"env","Envelope colour");swatches("tcol",COLORS,"color","Text colour");
+function group(id,opts,key){const el=$(id);el.dataset.key=key;Object.entries(opts).forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.dataset.k=k;b.onclick=()=>{st[key]=k;render()};el.appendChild(b)})}
+group("gfont",{serif:"Elegant",script:"Handwritten",clean:"Clean"},"font");
+group("gsize",{s:"A−",m:"A",l:"A+"},"size");
+group("galign",{left:"Left",center:"Centre",right:"Right"},"align");
+group("gpic",{art:"Festival art",ai:"Make my own (+₹"+PRICES.image+")",photo:"My photo",none:"No picture"},"pic");
+Object.entries(ANIMS).forEach(([k,v])=>{const b=document.createElement("button");b.className="an";b.dataset.k=k;b.innerHTML="<span><b>"+v.n+"</b><small>"+v.d+"</small></span><em></em>";b.onclick=()=>{st.anim=k;render();closeEnv()};$("anims").appendChild(b)});
+$("text").value=FEST.christmas.m;
+["head","to","from","text"].forEach(i=>$(i).oninput=render);
+
+const hasAi=()=>st.pic==="ai"&&!!aiUri;
+const aiCount=()=>(hasAi()?1:0)+extra.filter(e=>e.mode==="ai"&&e.ai).length;
+const unit=()=>PRICES.base+PRICES.anim[st.anim]+extra.length*PRICES.page+aiCount()*PRICES.image;
+const total=()=>unit();
+const sig=()=>JSON.stringify([st,$("head").value,$("to").value,$("from").value,$("text").value,aiId,vid,extra.map(e=>[e.mode,e.head,e.text,e.ltext,e.photo?e.photo.length:0,e.ai?e.ai.length:0])]);
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function title(){const h=$("head").value.trim(),to=$("to").value.trim();return h||FEST[st.f].t+(to?", "+to:"")+"!"}
+function wish(){const fr=$("from").value.trim();return FEST[st.f].e+" "+title()+"\n\n"+$("text").value+(fr?"\n\n— "+fr:"")}
+
+const extra=[];
+const N=()=>1+extra.length;
+const leftUri=e=>e.mode==="photo"?e.photo:e.mode==="ai"?e.ai:null;
+function pageList(){
+  const fr=$("from").value.trim();
+  const p1={left:{mode:st.pic,uri:st.pic==="ai"?aiUri:st.pic==="photo"?photoUri:null,text:""},head:title(),text:$("text").value,from:""};
+  const list=[p1].concat(extra.map(e=>({left:{mode:e.mode,uri:leftUri(e),text:e.ltext},head:e.head.trim(),text:e.text,from:""})));
+  list[list.length-1].from=fr?"With love, "+fr:"";
+  return list;
+}
+const modeOf=l=>((l.mode==="ai"||l.mode==="photo")&&!l.uri)?"art":l.mode;
+function leftNode(l,idx){
+  const m=modeOf(l),d=document.createElement("div");d.className="pic";
+  if(m==="art")d.innerHTML=artSVG(st.f);
+  else if(m==="ai"||m==="photo"){const i=document.createElement("img");i.alt="";i.src=l.uri;d.appendChild(i)}
+  else if(m==="text"){d.className="pic ltxt";const p=document.createElement("p");p.dataset.li=idx;d.appendChild(p)}
+  else d.innerHTML='<div class="big">'+FEST[st.f].e+'</div>';
+  return d;
+}
+function textNode(pg,idx){
+  const d=document.createElement("div");d.className="inside";
+  const dots=document.createElement("div");dots.className="dots";
+  FEST[st.f].p.concat(FEST[st.f].p).slice(0,6).forEach((e,i)=>{const s=document.createElement("span");s.textContent=e;s.style.left=(8+i*16)+"%";s.style.animationDelay=(-i*.9)+"s";dots.appendChild(s)});
+  const t=document.createElement("div");t.className="txt";
+  const mk=(tag,r)=>{const e=document.createElement(tag);e.dataset.ti=idx;e.dataset.r=r;t.appendChild(e)};
+  if(pg.head)mk("h3","h");mk("p","m");if(pg.from)mk("small","f");
+  d.append(dots,t);return d;
+}
+function buildCard(list){
+  const card=$("cardEl"),n=list.length,f=FEST[st.f];card.innerHTML="";
+  card.appendChild(textNode(list[n-1],n-1));
+  for(let j=n-1;j>=0;j--){
+    const leaf=document.createElement("div");leaf.className="flip";leaf.dataset.j=j;
+    let front;
+    if(j===0){front=document.createElement("div");front.className="cover";const cp=leftNode(list[0].left,0);cp.className="cpic";front.appendChild(cp);const sp=document.createElement("span");sp.textContent=f.t;front.appendChild(sp)}
+    else front=textNode(list[j-1],j-1);
+    const cb=document.createElement("div");cb.className="cb";cb.appendChild(leftNode(list[j].left,j));
+    leaf.append(front,cb);card.appendChild(leaf);
+  }
+  paint();
+}
+function setPic(){
+  const list=pageList(),f=FEST[st.f];
+  const key=JSON.stringify([st.f,list.map(p=>[modeOf(p.left),p.left.uri?p.left.uri.length:0,!!p.head,!!p.from]),aiId,vid]);
+  if(key!==picKey){
+    picKey=key;buildCard(list);
+    const l=list[0].left,m=modeOf(l);
+    $("pgbg").style.backgroundImage=m==="none"?"none":'url("'+((m==="ai"||m==="photo")?l.uri:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSVG(st.f,true)))+'")';
+  }
+  document.querySelectorAll("#cardEl [data-ti]").forEach(e=>{const pg=list[+e.dataset.ti],r=e.dataset.r;e.textContent=r==="h"?pg.head:r==="m"?pg.text:pg.from});
+  document.querySelectorAll("#cardEl [data-li]").forEach(e=>{e.textContent=list[+e.dataset.li].left.text||""});
+  if(cur.pg>N()-1)cur.pg=N()-1;
+  setNav();
+}
+function readPhoto(file){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type))return rej(new Error("type"));const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.85))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ===== extra pages editor ===== */
+function buildPagesUI(){
+  const box=$("pages");box.innerHTML="";
+  extra.forEach((e,i)=>{
+    const c=document.createElement("div");c.className="pgc";
+    c.innerHTML='<div class="pgh"><b>Page '+(i+2)+'</b><button class="btn rm" type="button">Remove</button></div><label class="f">Left side of this page</label><div class="chips2 lm"></div><div class="lbody"></div><label class="f">Heading (optional)</label><input type="text" class="eh" maxlength="40"><label class="f">Message on the right side</label><textarea class="et" maxlength="130"></textarea>';
+    c.querySelector(".rm").onclick=()=>{extra.splice(i,1);buildPagesUI();render()};
+    const eh=c.querySelector(".eh"),et=c.querySelector(".et");eh.value=e.head;et.value=e.text;
+    eh.oninput=()=>{e.head=eh.value;render()};et.oninput=()=>{e.text=et.value;render()};
+    const lm=c.querySelector(".lm");
+    [["photo","My photo"],["ai","Make my own (+₹"+PRICES.image+")"],["art","Festival art"],["text","Text"]].forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",e.mode===k);b.onclick=()=>{e.mode=k;buildPagesUI();render()};lm.appendChild(b)});
+    const lb=c.querySelector(".lbody");
+    if(e.mode==="photo"){
+      lb.innerHTML='<label class="filebtn" for="pf'+i+'">📷 Choose from gallery</label><input type="file" id="pf'+i+'" accept="image/*" hidden><div class="hlp"></div>';
+      const st2=lb.querySelector(".hlp");st2.textContent=e.photo?"Photo added.":"No photo yet. The festival art shows until you add one.";
+      lb.querySelector("input").onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{e.photo=await readPhoto(fl);vid++;st2.textContent="Photo added.";render()}catch(err){st2.textContent="Could not read that photo. Try a JPG or PNG."}ev.target.value=""};
+    }else if(e.mode==="ai"){
+      lb.innerHTML='<textarea class="eap" maxlength="200" placeholder="Describe the picture for this page"></textarea><div class="bar" style="justify-content:flex-start;margin:8px 0 4px"><button class="btn p" type="button">✨ Create picture</button></div><div class="hlp">'+(e.ai?"Picture created.":"Takes about 15 seconds.")+'</div>';
+      const ta=lb.querySelector("textarea"),bt=lb.querySelector("button"),sl=lb.querySelector(".hlp");ta.value=e.prompt||"";ta.oninput=()=>{e.prompt=ta.value};
+      bt.onclick=async()=>{const u=await genUri(ta.value,sl,bt);if(u){e.ai=u;vid++;render()}};
+    }else if(e.mode==="text"){
+      lb.innerHTML='<textarea class="elt" maxlength="130" placeholder="Text for the left page"></textarea>';
+      const ta=lb.querySelector("textarea");ta.value=e.ltext;ta.oninput=()=>{e.ltext=ta.value;render()};
+    }else lb.innerHTML='<div class="hlp">The festival picture will be shown on the left.</div>';
+    box.appendChild(c);
+  });
+  $("addpg").style.display=extra.length>=5?"none":"";
+}
+$("addpg").onclick=()=>{if(extra.length>=5)return;extra.push({mode:"photo",photo:null,ai:null,prompt:"",head:"",text:"",ltext:""});buildPagesUI();render();if(stage===3){cur.pg=N()-1;paint();setNav()}};
+
+function render(){
+  const f=FEST[st.f],R=document.documentElement,sc=$("scene");
+  R.style.setProperty("--g1",f.g[0]);R.style.setProperty("--g2",f.g[1]);R.style.setProperty("--brand",f.a);
+  sc.style.setProperty("--env",st.env);sc.style.setProperty("--acc",f.a);
+  sc.style.setProperty("--tf",FONTS[st.font].f);sc.style.setProperty("--ts",(SIZES[st.size].px*FONTS[st.font].m)+"px");
+  sc.style.setProperty("--tc",st.color);sc.style.setProperty("--ta",st.align);
+  const to=$("to").value.trim(),fr=$("from").value.trim();
+  $("head").placeholder=f.t;
+  $("eTo").textContent="To: "+trunc(to||"Dear friends",15);
+  $("eFr").textContent="From: "+trunc(fr||"Someone special",18);
+  $("eSt").textContent=f.e;
+  setPic();
+  $("aibox").style.display=st.pic==="ai"?"block":"none";$("phbox").style.display=st.pic==="photo"?"block":"none";
+  document.querySelectorAll("#fest .tile").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.f));
+  document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",st[b.dataset.key]===b.dataset.c));
+  document.querySelectorAll(".chips2[data-key]").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",st[g.dataset.key]===b.dataset.k)));
+  document.querySelectorAll("#anims .an").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.k===st.anim);const p=PRICES.anim[b.dataset.k];b.querySelector("em").textContent=p?"+"+money(p):"Included"});
+  const dc=$("deco");if(dc.dataset.f!==st.f){dc.dataset.f=st.f;dc.innerHTML="";for(let i=0;i<12;i++){const s=document.createElement("span");s.textContent=f.p[i%3];s.style.left=(i*8.5+Math.random()*4)+"%";s.style.top=(Math.random()*85)+"%";s.style.fontSize=(28+Math.random()*34)+"px";s.style.animationDelay=(-Math.random()*9)+"s";dc.appendChild(s)}}
+  const u=unit();
+  $("total").textContent=money(u);
+  $("bk").innerHTML=[["Card, envelope and animation",PRICES.base]].concat(PRICES.anim[st.anim]?[[ANIMS[st.anim].n,PRICES.anim[st.anim]]]:[],extra.length?[["Extra pages × "+extra.length,extra.length*PRICES.page]]:[],aiCount()?[["Created pictures × "+aiCount(),aiCount()*PRICES.image]]:[]).map(r=>"<div><span>"+esc(r[0])+"</span><span>"+money(r[1])+"</span></div>").join("");
+  const paid=paidSig===sig();
+  $("dl").disabled=!paid;$("share").disabled=!paid;
+  $("dl").textContent=paid?"⬇ Download":"🔒 Download";$("share").textContent=paid?"Share":"🔒 Share";
+  $("paid").style.display=paid?"block":"none";
+  $("buy").textContent=paid?"Paid ✓":"Pay "+money(u)+" and unlock";$("buy").disabled=paid;
+  if(paidSig&&!paid)$("msg").textContent="You changed the card, so please pay again to unlock this version.";
+}
+
+/* ===== make my own picture (drawn by Claude as SVG art) ===== */
+async function genUri(p,S,btn){
+  const f=FEST[st.f];
+  if(!p.trim()){S.textContent="Describe the picture first.";return null}
+  let sample=null;try{sample=await claude.use("sample")}catch(e){}
+  if(!sample){S.textContent="Picture creation is not available in this view. Open the page in claude.ai.";return null}
+  btn.disabled=true;S.textContent="Drawing your picture…";
+  try{
+    const r=await sample('You are an illustrator. Draw ONE festive greeting-card illustration as a single SVG for a '+f.n+' card. The customer\'s idea: "'+p.replace(/"/g,"'")+'". Rules: output only the SVG code, with no explanation and no markdown fences. Use viewBox="0 0 400 240" and width="400" height="240". Flat, colourful vector style with a full background rectangle. Use only basic shapes, paths and gradients. No text, no scripts, no images, no external links. Keep it under 6000 characters.',{modelTier:"default",cache:false});
+    const m=(r.text||"").match(/<svg[\s\S]*<\/svg>/i);
+    if(!m)throw new Error("none");
+    let s=m[0];
+    if(/<script|<foreignObject|<image|<iframe|\son\w+\s*=|javascript:|@import|href\s*=\s*["']?\s*(https?:|data:)|url\(\s*["']?\s*(https?:|data:)/i.test(s))throw new Error("unsafe");
+    if(!/xmlns=/.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+    if(!/<svg[^>]*\swidth=/i.test(s))s=s.replace(/<svg/i,'<svg width="400" height="240"');
+    btn.disabled=false;S.textContent="Done! It is on your card. Not happy? Change the words and create again.";
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+  }catch(e){
+    S.textContent=(e&&e.code==="not_granted")?"Permission was not given, so no picture was made.":(e&&e.code==="rate_limited")?"Too many tries. Please wait a moment.":"Could not make that picture. Try different words.";
+    btn.disabled=false;return null;
+  }
+}
+$("aigo").onclick=async()=>{const u=await genUri($("aip").value,$("aist"),$("aigo"));if(u){aiUri=u;aiId++;st.pic="ai";render()}};
+$("phf").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{photoUri=await readPhoto(fl);vid++;st.pic="photo";$("phst").textContent="Photo added.";render()}catch(err){$("phst").textContent="Could not read that photo. Try a JPG or PNG."}e.target.value=""};
+
+/* ===== envelope: touch-to-open ===== */
+const cur={fa:0,cy:0,k:1,r:0,ca:0,tx:0,pg:0};
+let RISE=0,K=1,K3=1,TX=0,busy=false,tm=[],ap=[];
+function measure(){const cw=$("cardEl").offsetWidth,sw=$("stage").clientWidth;RISE=-($("scene").offsetHeight*0.95+6);K=Math.min(1.35,(sw-24)/cw);K3=Math.min(1.35,(sw-20)/(2*cw));TX=cw*K3/2}
+function paint(){
+  const s=Math.sin(cur.fa*Math.PI/180),n=N();
+  $("flap").style.transform="rotateX("+cur.fa+"deg)";
+  $("flap").style.zIndex=cur.fa>90?1:5;
+  $("ff").style.filter="brightness("+(1.08-.4*s)+") drop-shadow(0 3px 3px rgba(0,0,0,.35))";
+  $("cardEl").style.transform="translateX("+cur.tx+"px) translateY("+cur.cy+"px) scale("+cur.k+") rotate("+cur.r+"deg)";
+  document.querySelectorAll("#cardEl>.flip").forEach(l=>{const j=+l.dataset.j,a=j===0?cur.ca:(j<=cur.pg?-178:0);l.style.transform="rotateY("+a+"deg) translateZ("+((n-j)*2)+"px)"});
+}
+function setNav(){const n=N(),on=stage===3&&n>1;$("pgnav").style.display=on?"flex":"none";$("pgl").textContent="Page "+(cur.pg+1)+" of "+n;$("pgp").disabled=cur.pg<=0;$("pgn").disabled=cur.pg>=n-1}
+function turn(d){if(stage<3)return;const p=clamp(cur.pg+d,0,N()-1);if(p!==cur.pg){cur.pg=p;paint();tick();setNav()}}
+const later=(f,ms)=>tm.push(setTimeout(f,ms));
+function setStage(n){
+  tm.forEach(clearTimeout);tm=[];measure();
+  stage=n;busy=true;later(()=>busy=false,950);
+  $("scene").classList.toggle("idle",n===0);
+  const c=st.anim==="classic";
+  $("hint").innerHTML=n===0?(c?"<i>👆</i> Touch the envelope and drag":"<i>👆</i> Tap the envelope"):(c?["","<i>👆</i> Pull the card up","<i>👆</i> Swipe the cover to the left",""][n]:"");
+  cur.pg=0;
+  if(n===0){
+    Object.assign(cur,{cy:0,k:1,r:0,ca:0,tx:0});$("cardEl").style.zIndex=2;paint();
+    later(()=>{cur.fa=0;paint()},450);
+  }else if(n===1){Object.assign(cur,{fa:180,cy:0,k:1,r:0,ca:0,tx:0});$("cardEl").style.zIndex=2;paint();tick()}
+  else if(n===2){
+    Object.assign(cur,{fa:180,cy:RISE,k:1,r:0,ca:0,tx:0});paint();tick();
+    later(()=>{$("cardEl").style.zIndex=7;cur.k=K;paint()},520);
+  }else{
+    $("cardEl").style.zIndex=7;Object.assign(cur,{fa:180,cy:RISE,k:K3,tx:TX,r:0,ca:-178});paint();tick();
+    if(st.anim==="surprise")later(()=>rain(40),450);
+  }
+  setNav();
+}
+function autoPlay(){
+  ap.forEach(clearTimeout);ap=[];
+  setStage(1);
+  ap.push(setTimeout(()=>setStage(2),1100),setTimeout(()=>setStage(3),2500));
+}
+function tick(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function closeEnv(){ap.forEach(clearTimeout);ap=[];setStage(0)}
+let g=null;
+$("scene").addEventListener("pointerdown",e=>{
+  if(busy||(stage>=3&&N()<2))return;
+  measure();g={x:e.clientX,y:e.clientY,p:0,moved:false,dx:0};
+  $("scene").classList.add("drag");$("scene").setPointerCapture(e.pointerId);
+});
+$("scene").addEventListener("pointermove",e=>{
+  if(!g)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(stage===3){g.dx=dx;return}
+  if(st.anim!=="classic")return;
+  if(Math.hypot(dx,dy)>6)g.moved=true;
+  if(stage===0){g.p=clamp(Math.hypot(dx,dy)/110,0,1);cur.fa=g.p*180}
+  else if(stage===1){g.p=clamp(-dy/($("scene").offsetHeight*.9),0,1);cur.cy=RISE*g.p;cur.r=-2.2*Math.sin(g.p*Math.PI)}
+  else if(stage===2){g.p=clamp(-dx/130,0,1);cur.ca=-178*g.p;cur.k=K+(K3-K)*g.p;cur.tx=TX*g.p}
+  paint();
+});
+function endDrag(){
+  if(!g)return;
+  $("scene").classList.remove("drag");
+  const was=stage,p=g.p,moved=g.moved,dx=g.dx;g=null;
+  if(was===3){if(dx<-30)turn(1);else if(dx>30)turn(-1);return}
+  if(st.anim!=="classic"){if(was===0)autoPlay();return}
+  if(!moved||p>.35)setStage(was+1);else{setStage(was);busy=false}
+}
+$("scene").addEventListener("pointerup",endDrag);
+$("scene").addEventListener("pointercancel",endDrag);
+$("scene").addEventListener("keydown",e=>{
+  if(stage===3){if(e.key==="ArrowRight")turn(1);if(e.key==="ArrowLeft")turn(-1);return}
+  if((e.key==="Enter"||e.key===" ")&&!busy){e.preventDefault();if(st.anim!=="classic"){if(stage===0)autoPlay()}else setStage(stage+1)}
+});
+$("scene").tabIndex=0;$("scene").setAttribute("role","button");$("scene").setAttribute("aria-label","Envelope. Press Enter to open.");
+window.addEventListener("resize",()=>{measure();if(stage>=2){cur.cy=RISE;cur.k=stage===3?K3:K;cur.tx=stage===3?TX:0;paint()}});
+$("reset").onclick=closeEnv;
+$("pgp").onclick=()=>turn(-1);$("pgn").onclick=()=>turn(1);
+
+
+function rain(n){
+  const p=FEST[st.f].p,s=$("stage");
+  for(let i=0;i<(n||26);i++){const e=document.createElement("span");e.className="fall";e.textContent=p[i%p.length];
+    e.style.left=Math.random()*95+"%";e.style.fontSize=(14+Math.random()*18)+"px";
+    e.style.animationDuration=(3+Math.random()*3)+"s";e.style.animationDelay=(Math.random()*1.4)+"s";
+    s.appendChild(e);setTimeout(()=>e.remove(),7500)}
+}
+
+/* ===== checkout (demo) ===== */
+let meth="upi";
+$("buy").onclick=()=>{$("mamt").textContent="You are paying "+money(total())+" for your "+FEST[st.f].n+" card.";$("perr").textContent="";$("modal").classList.add("on");$("upi").focus()};
+$("pcancel").onclick=()=>$("modal").classList.remove("on");
+document.querySelectorAll("#meth .chip").forEach(b=>b.onclick=()=>{meth=b.dataset.m;document.querySelectorAll("#meth .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("fUpi").style.display=meth==="upi"?"":"none";$("fCard").style.display=meth==="card"?"":"none"});
+$("pgo").onclick=()=>{
+  const err=$("perr");err.textContent="";
+  if(meth==="upi"&&!/^[\w.\-]{2,}@[\w]{2,}$/.test($("upi").value.trim()))return err.textContent="Enter a valid UPI ID, for example name@bank.";
+  if(meth==="card"&&($("cn").value.replace(/\s/g,"").length<12||!/^\d\d\/\d\d$/.test($("ce").value)||$("cv").value.length<3))return err.textContent="Check the card number, expiry (MM/YY) and CVV.";
+  /* REAL PAYMENTS: open Razorpay/Stripe checkout here and set paidSig only after your server confirms the payment. */
+  $("pgo").disabled=true;$("pgo").textContent="Processing…";
+  setTimeout(()=>{$("pgo").disabled=false;$("pgo").textContent="Pay";$("modal").classList.remove("on");paidSig=sig();$("msg").textContent="";render()},1300);
+};
+
+/* ===== export, download, share ===== */
+function wrap(c,t,x,y,w,lh){const lines=[];t.split("\n").forEach(par=>{let l="";par.split(" ").forEach(wd=>{const test=l?l+" "+wd:wd;if(c.measureText(test).width>w&&l){lines.push(l);l=wd}else l=test});lines.push(l)});lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return y+lines.length*lh}
+const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+async function makeImage(pg,idx,n){
+  const f=FEST[st.f],F=FONTS[st.font],SZ=SIZES[st.size],W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  try{await document.fonts.load("600 40px Caveat");await document.fonts.load("800 40px Fraunces");await document.fonts.load("400 40px Hind")}catch(e){}
+  const gr=x.createRadialGradient(W/2,H*.3,50,W/2,H*.3,H);gr.addColorStop(0,f.g[0]);gr.addColorStop(1,f.g[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle="#0003";x.fillRect(110,130,W-200,H-230);
+  x.fillStyle="#fffdf8";x.beginPath();x.roundRect(90,100,W-180,H-200,24);x.fill();
+  const PH=430,w=W-180,L=pg.left,m=modeOf(L),ax=st.align==="left"?150:st.align==="right"?W-150:W/2;
+  const body=Math.round(SZ.cv*F.m),bfont=F.w+" "+body+"px "+F.f;
+  x.textBaseline="alphabetic";
+  if(m==="text"){
+    x.save();x.beginPath();x.roundRect(90,100,w,PH,[24,24,0,0]);x.clip();x.fillStyle="#f3ecdf";x.fillRect(90,100,w,PH);x.restore();
+    x.textAlign=st.align;x.fillStyle=st.color;x.font=bfont;wrap(x,L.text||"",ax,100+120,W-300,Math.round(body*1.4));
+  }else if(m==="none"){x.textAlign="center";x.font="170px serif";x.fillStyle="#000";x.fillText(f.e,W/2,380)}
+  else{
+    try{
+      const img=await loadImg((m==="ai"||m==="photo")?L.uri:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSVG(st.f,true)));
+      const iw=img.naturalWidth||400,ih=img.naturalHeight||240,sc=Math.max(w/iw,PH/ih);
+      x.save();x.beginPath();x.roundRect(90,100,w,PH,[24,24,0,0]);x.clip();
+      x.drawImage(img,90+(w-iw*sc)/2,100+(PH-ih*sc)/2,iw*sc,ih*sc);x.restore();
+    }catch(e){}
+  }
+  let y=PH+170;
+  if(pg.head){x.textAlign="center";x.fillStyle=f.a;x.font="800 72px Fraunces,Georgia,serif";y=wrap(x,pg.head,W/2,PH+190,W-300,80)}
+  x.textAlign=st.align;x.fillStyle=st.color;x.font=bfont;
+  y=wrap(x,pg.text,ax,y+30,W-300,Math.round(body*1.4));
+  if(pg.from){x.globalAlpha=.75;x.fillText(pg.from,ax,Math.min(Math.max(y+40,H-200),H-170));x.globalAlpha=1}
+  x.textAlign="center";x.font="26px Hind,sans-serif";x.fillStyle="#9a8fa8";x.fillText("Made with Cardly"+(n>1?"  ·  Page "+(idx+1)+" of "+n:""),W/2,H-140);
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+$("dl").onclick=async()=>{
+  if(paidSig!==sig())return;
+  if(!downloads)return $("msg").textContent="Download is not available in this view. Open the page in claude.ai, or use Share.";
+  const L=pageList(),base=FEST[st.f].n.replace(/\s/g,"-").toLowerCase();
+  try{
+    for(let i=0;i<L.length;i++){const b=await makeImage(L[i],i,L.length);await downloads.save({filename:base+(L.length>1?"-card-page-"+(i+1):"-card")+".png",data:b})}
+    $("msg").textContent=L.length>1?"All "+L.length+" pages saved.":"Card saved.";
+  }catch(e){$("msg").textContent=(e&&e.code==="declined")?"Download cancelled.":"Could not save the card. Try again."}
+};
+$("share").onclick=async()=>{
+  if(paidSig!==sig())return;
+  const txt=wish();
+  try{
+    const L=pageList(),files=[];
+    for(let i=0;i<L.length;i++)files.push(new File([await makeImage(L[i],i,L.length)],"card-page-"+(i+1)+".png",{type:"image/png"}));
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:txt});$("msg").textContent="Shared.";return}
+    if(navigator.share){await navigator.share({text:txt});$("msg").textContent="Shared.";return}
+    await navigator.clipboard.writeText(txt);$("msg").textContent="Message copied. Download the images to send them too."
+  }catch(e){$("msg").textContent="Sharing did not complete. Use Download and send the images."}
+};
+render();measure();setStage(0);
+(async()=>{try{downloads=await claude.use("downloads")}catch(e){downloads=null}})();
+</script>
+</body>
+</html>
